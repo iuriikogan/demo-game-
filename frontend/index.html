@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>pacaneleGPT - Assistant Pariuri & Cazino</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-badge">🎰 pacaneleGPT</div>
+            <div class="header-right">
+                <span id="photo-counter-badge" class="photo-badge">📷 Poze: 0/3</span>
+                <button type="button" class="tier-toggle-btn" onclick="toggleTier()">Cont: <span id="tier-name">BASIC</span></button>
+                <input type="file" id="camera-upload-input" accept="image/*" capture="environment" style="display:none" onchange="handleBoardImageUpload(event)">
+                <button type="button" class="camera-btn" onclick="triggerCameraUpload()">📸 Pozǎ Tablǎ</button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('sports')">⚽ Pariuri Sportive</button>
+            <button class="tab-btn" onclick="switchTab('cards')">🃏 Blackjack & Baccarat</button>
+            <button class="tab-btn" onclick="switchTab('chat')">💬 AI Asistent</button>
+        </nav>
+
+        <!-- Tab 1: Sports Odds Calculator -->
+        <main id="tab-sports" class="tab-content active">
+            <div class="card">
+                <h2>Calculat Cota & Expected Value (EV)</h2>
+                <form id="sports-form" onsubmit="calculateSportsOdds(event)">
+                    <div class="form-group">
+                        <label for="match-name">Meci / Eveniment</label>
+                        <input type="text" id="match-name" placeholder="ex. FCSB vs CFR Cluj" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sport">Sport</label>
+                            <select id="sport">
+                                <option value="Fotbal">Fotbal</option>
+                                <option value="Tenis">Tenis</option>
+                                <option value="Baschet">Baschet</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="bet-type">Tip Pariu</label>
+                            <input type="text" id="bet-type" value="1X2" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="decimal-odds">Cota Oferită</label>
+                            <input type="number" id="decimal-odds" step="0.01" value="2.10" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="estimated-prob">Probabilitate Estimatǎ (%)</label>
+                            <input type="number" id="estimated-prob" step="1" value="55" min="1" max="99" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="stake-amount">Mizǎ (RON)</label>
+                        <input type="number" id="stake-amount" step="5" value="100" required>
+                    </div>
+                    <button type="submit" class="primary-btn">Calculeazǎ Cota & EV</button>
+                </form>
+            </div>
+
+            <!-- Results Card -->
+            <div id="sports-results" class="card result-card hidden">
+                <h3>Rezultat Analizǎ Pariu</h3>
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <span class="metric-label">Probabilitate Implicitǎ</span>
+                        <span id="res-implied-prob" class="metric-value">-</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Expected Value (EV)</span>
+                        <span id="res-ev" class="metric-value">-</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Criteriul Kelly (%)</span>
+                        <span id="res-kelly" class="metric-value">-</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Câștig Potențial</span>
+                        <span id="res-payout" class="metric-value">-</span>
+                    </div>
+                </div>
+                <div class="tag-row">
+                    <span id="tag-value-bet" class="tag">Value Bet</span>
+                    <span id="tag-risk" class="tag risk-tag">Risc</span>
+                </div>
+                <div class="ai-box">
+                    <strong>Recomandare Gemini 3.1:</strong>
+                    <p id="res-ai-insight">Se încarcǎ analiza AI...</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Tab 2: Blackjack & Baccarat Strategy -->
+        <main id="tab-cards" class="tab-content">
+            <div class="card">
+                <h2>Strategie Optimǎ Jocuri de Cǎrți</h2>
+                <div class="game-selector">
+                    <button type="button" id="btn-bj" class="selector-btn active" onclick="setCardGame('blackjack')">Blackjack</button>
+                    <button type="button" id="btn-bac" class="selector-btn" onclick="setCardGame('baccarat')">Baccarat</button>
+                </div>
+
+                <form id="cards-form" onsubmit="calculateCardStrategy(event)">
+                    <!-- Blackjack Inputs -->
+                    <div id="bj-inputs">
+                        <div class="form-group">
+                            <label for="bj-hand">Mâna Jucǎtorului (cǎrți separate prin virgulǎ)</label>
+                            <input type="text" id="bj-hand" value="10, 6" placeholder="ex. 10, 6 sau A, 8">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="bj-dealer">Carte Dealer</label>
+                                <input type="text" id="bj-dealer" value="7" placeholder="ex. 7 sau A">
+                            </div>
+                            <div class="form-group">
+                                <label for="bj-truecount">True Count (Card Counting)</label>
+                                <input type="number" id="bj-truecount" step="0.5" value="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Baccarat Inputs -->
+                    <div id="bac-inputs" class="hidden">
+                        <div class="form-group">
+                            <label for="bac-bet">Pariu Intenționat</label>
+                            <select id="bac-bet">
+                                <option value="banker">Banker (Banca)</option>
+                                <option value="player">Player (Jucǎtor)</option>
+                                <option value="tie">Tie (Egalitate)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="primary-btn">Aflǎ Decizia Optimǎ</button>
+                </form>
+            </div>
+
+            <!-- Card Results Card -->
+            <div id="card-results" class="card result-card hidden">
+                <h3>Decizie Recomandatǎ Mathematice</h3>
+                <div class="action-banner" id="res-action">HIT</div>
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <span class="metric-label">Marginea Casei (House Edge)</span>
+                        <span id="res-house-edge" class="metric-value">-</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Return Expected (EV)</span>
+                        <span id="res-card-ev" class="metric-value">-</span>
+                    </div>
+                </div>
+                <div class="ai-box">
+                    <strong>Analizǎ Detaliatǎ Gemini 3.1:</strong>
+                    <p id="res-card-ai">Se calculeazǎ decizia...</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Tab 3: AI Assistant Chat -->
+        <main id="tab-chat" class="tab-content">
+            <div class="card chat-card">
+                <h2>Întreabǎ pacaneleGPT</h2>
+                <div class="chat-mode-toggle">
+                    <label>
+                        <input type="checkbox" id="pro-model-toggle">
+                        Folosește Gemini 3.1 Pro (Analizǎ Complexǎ)
+                    </label>
+                </div>
+                <div id="chat-messages" class="chat-messages">
+                    <div class="message bot-message">
+                        Salut! Sunt pacaneleGPT. Cu ce te pot ajuta azi la cazinou sau la agenția de pariuri?
+                    </div>
+                </div>
+                <form id="chat-form" onsubmit="sendChatMessage(event)" class="chat-input-row">
+                    <input type="text" id="chat-input" placeholder="Scrie o întrebare sau detalii despre un bilet..." required>
+                    <button type="submit" class="send-btn">Trimite</button>
+                </form>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Jucați responsabil. 18+ | pacaneleGPT Assistant v1.0</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
